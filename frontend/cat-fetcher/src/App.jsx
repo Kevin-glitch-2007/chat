@@ -16,16 +16,19 @@ function App() {
 
   const allTags = ["cute", "sleepy", "funny", "orange", "black", "white"];
 
-  // 🔥 API DIRECTE (plus de server.js)
   const fetchCats = async () => {
-    const res = await axios.get("https://cataas.com/api/cats", {
-      params: {
-        tags: tags.join(","),
-        skip: (page - 1) * 8,
-        limit: 8,
-      },
-    });
-    setCats(res.data);
+    try {
+      const res = await axios.get("https://cataas.com/api/cats", {
+        params: {
+          tags: tags.join(","),
+          skip: (page - 1) * 8,
+          limit: 8,
+        },
+      });
+      setCats(res.data);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const openModal = (cat) => {
@@ -34,39 +37,38 @@ function App() {
   };
 
   useEffect(() => {
-    fetchCats();
+    const delay = setTimeout(fetchCats, 300);
+    return () => clearTimeout(delay);
   }, [tags, page]);
-  
+
   return (
     <div className="app">
-      
-      {/* TOPBAR */}
-    <div className="topbar">
-      <span className="logo">🐱 Cat Fetcher</span>
-    </div>
 
-      {/* HEADER */}
+      <div className="topbar">
+        <span className="logo">🐱 Cat Fetcher</span>
+      </div>
+
       <div className="header">
         <h1>Discover the perfect cats</h1>
         <p>Explore an endless collection of feline friends using the Cataas API.</p>
       </div>
 
-      {/* FILTER */}
       <div className="filter-bar">
         <div className="filter-container">
 
           <Select
-            mode="tags"
-            value={tags}
-            onChange={setTags}
-            placeholder="Add tag"
-            className="custom-select"
-            dropdownClassName="custom-dropdown"
-          >
-            {allTags.map((tag) => (
-              <Option key={tag}>{tag}</Option>
-            ))}
-          </Select>
+  mode="tags"
+  className="custom-select"
+  classNames={{ popup: "custom-dropdown" }}
+  value={tags}
+  onChange={setTags}
+  placeholder="Add tag"
+  style={{ width: 500 }}
+>
+  {allTags.map((tag) => (
+    <Option key={tag}>{tag}</Option>
+  ))}
+</Select>
 
           <Button
             className="refresh-btn"
@@ -79,27 +81,25 @@ function App() {
         </div>
       </div>
 
-      {/* GRID */}
       <Row gutter={[16, 16]}>
         {cats.map((cat) => (
           <Col xs={24} sm={12} md={8} lg={6} key={cat.id}>
             <div className="card" onClick={() => openModal(cat)}>
-              <img src={`https://cataas.com/cat/${cat.id}`} alt="cat" />
+              <img
+                src={`https://cataas.com/cat/${cat.id}`}
+                alt="cat"
+              />
 
               <div className="card-footer">
                 {cat.tags?.slice(0, 3).map((tag, i) => (
                   <span key={i}>{tag}</span>
                 ))}
-                {cat.tags?.length > 3 && (
-                  <span>+{cat.tags.length - 3}</span>
-                )}
               </div>
             </div>
           </Col>
         ))}
       </Row>
 
-      {/* PAGINATION */}
       <Pagination
         current={page}
         onChange={setPage}
@@ -108,7 +108,6 @@ function App() {
         className="pagination"
       />
 
-      {/* MODAL */}
       <Modal
         open={open}
         onCancel={() => setOpen(false)}
@@ -119,7 +118,6 @@ function App() {
       >
         {selectedCat && (
           <div className="modal-content">
-
             <img
               src={`https://cataas.com/cat/${selectedCat.id}`}
               alt="cat"
@@ -157,7 +155,6 @@ function App() {
                 ))}
               </div>
             </div>
-
           </div>
         )}
       </Modal>
